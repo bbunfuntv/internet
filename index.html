@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>인터넷 판매 현황</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: '맑은 고딕', 'Malgun Gothic', sans-serif;
+  background: #e5e7eb;
+  padding: 20px;
+}
+
+.toolbar {
+  width: 800px;
+  margin: 0 auto 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.toolbar button {
+  padding: 8px 20px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: bold;
+  transition: opacity 0.15s;
+}
+
+.toolbar button:hover { opacity: 0.85; }
+.toolbar button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-options { background: #374151; color: white; }
+.btn-preview { background: #7c3aed; color: white; }
+.btn-img     { background: #2563eb; color: white; }
+.btn-print   { background: #16a34a; color: white; }
+.btn-reset   { background: #dc2626; color: white; }
+
+.toolbar-note {
+  margin-left: auto;
+  font-size: 11px;
+  color: #6b7280;
+}
+
+/* ---- Capture area ---- */
+#capture {
+  width: 800px;
+  margin: 0 auto;
+  background: white;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.18);
+}
+
+/* Section 1: Image */
+#img-section { width: 100%; }
+
+#img-dropzone {
+  width: 100%;
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  border: 2px dashed #94a3b8;
+  color: #64748b;
+  font-size: 13px;
+  cursor: pointer;
+  background: #f8fafc;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+#img-dropzone:hover    { background: #f0f4ff; border-color: #3b82f6; color: #3b82f6; }
+#img-dropzone.dragover { background: #dbeafe; border-color: #2563eb; }
+
+#header-img {
+  width: 100%;
+  display: none;
+  cursor: pointer;
+  vertical-align: top;
+}
+
+/* Section 2: Sales */
+#sales-section { padding: 14px 16px 8px; }
+
+.section-title {
+  font-size: 14px;
+  font-weight: bold;
+  color: #1e40af;
+  margin-bottom: 8px;
+  padding-bottom: 5px;
+  border-bottom: 2px solid #1e40af;
+}
+
+#sales-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+#sales-table th {
+  background: #1e3a8a;
+  color: white;
+  padding: 8px 6px;
+  text-align: center;
+  border: 1px solid #1e3a8a;
+}
+
+#sales-table td {
+  border: 1px solid #d1d5db;
+  padding: 2px;
+}
+
+#sales-table td select,
+#sales-table td input[type="text"] {
+  width: 100%;
+  padding: 6px 4px;
+  border: none;
+  font-size: 13px;
+  font-family: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+#sales-table td select:focus,
+#sales-table td input[type="text"]:focus {
+  outline: 2px solid #3b82f6;
+  border-radius: 2px;
+  background: #eff6ff;
+}
+
+#sales-table tbody tr:nth-child(even) { background: #f9fafb; }
+#sales-table tbody tr:hover { background: #eff6ff; }
+
+.table-controls {
+  margin-top: 8px;
+  display: flex;
+  gap: 6px;
+}
+
+.table-controls button {
+  padding: 5px 14px;
+  border: 1px solid #9ca3af;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: inherit;
+  background: white;
+  transition: background 0.15s;
+}
+
+.table-controls button:hover { background: #f3f4f6; }
+
+/* Section 3: Price */
+#price-section { padding: 12px 16px 16px; border-top: 3px solid #e5e7eb; }
+
+#price-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+#price-table td {
+  border: 1px solid #9ca3af;
+  padding: 7px 5px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.pt-title {
+  background: #1e3a8a;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  padding: 12px !important;
+}
+
+.pt-subtitle {
+  background: #dbeafe;
+  color: #1e40af;
+  font-weight: bold;
+}
+
+.pt-carrier {
+  background: #1e3a8a;
+  color: white;
+  font-weight: bold;
+}
+
+.pt-subheader {
+  background: #eff6ff;
+  color: #1e40af;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.pt-speed {
+  background: #f3f4f6;
+  font-weight: bold;
+}
+
+.pt-amount {
+  color: #b91c1c;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.pt-footer {
+  background: #f0f9ff;
+  text-align: left !important;
+  font-size: 12px;
+  color: #0c4a6e;
+  padding: 7px 10px !important;
+}
+
+[contenteditable="true"]:focus {
+  outline: 2px solid #3b82f6;
+  border-radius: 2px;
+  background: #eff6ff;
+}
+
+.pt-title[contenteditable="true"]:focus,
+.pt-carrier[contenteditable="true"]:focus {
+  background: #1e3a8a;
+}
+
+.pt-subtitle[contenteditable="true"]:focus { background: #dbeafe; }
+
+.pt-date-wrapper {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  cursor: pointer;
+  padding: 6px 4px;
+}
+
+.pt-date-wrapper input[type="date"] {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  border: none;
+  padding: 0;
+  pointer-events: none;
+}
+
+#price-date-display {
+  color: white;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.pt-date-wrapper:hover #price-date-display {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- 미리보기 모달 ---- */
+#preview-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+
+#preview-modal.open { display: flex; }
+
+#preview-box {
+  background: white;
+  border-radius: 8px;
+  max-width: 92vw;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+
+#preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #f9fafb;
+  flex-shrink: 0;
+}
+
+#preview-header span {
+  font-weight: bold;
+  font-size: 14px;
+  color: #374151;
+}
+
+#preview-header-btns { display: flex; gap: 8px; }
+
+#preview-header-btns button {
+  padding: 6px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: bold;
+}
+
+.btn-modal-save  { background: #2563eb; color: white; }
+.btn-modal-close { background: #6b7280; color: white; }
+.btn-modal-save:hover  { background: #1d4ed8; }
+.btn-modal-close:hover { background: #4b5563; }
+
+#preview-body {
+  overflow: auto;
+  padding: 16px;
+  background: #f3f4f6;
+}
+
+#preview-img {
+  display: block;
+  max-width: 100%;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+}
+
+/* ---- 목록 편집 모달 ---- */
+#options-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+#options-modal.open { display: flex; }
+
+#options-box {
+  background: white;
+  border-radius: 8px;
+  width: 480px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+}
+
+#options-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #f9fafb;
+  flex-shrink: 0;
+}
+#options-header span { font-weight: bold; font-size: 14px; color: #374151; }
+#options-header button { padding: 5px 14px; border: 1px solid #9ca3af; border-radius: 4px; cursor: pointer; font-size: 13px; font-family: inherit; background: white; }
+#options-header button:hover { background: #f3f4f6; }
+
+#options-body { overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 20px; }
+
+.opt-section-label {
+  font-size: 12px;
+  font-weight: bold;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+
+.opt-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+
+.opt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+  border-radius: 20px;
+  padding: 4px 10px 4px 12px;
+  font-size: 13px;
+}
+
+.opt-chip button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 2px;
+  border-radius: 50%;
+}
+.opt-chip button:hover { background: #dbeafe; color: #1e3a8a; }
+
+.opt-add-row { display: flex; gap: 6px; }
+.opt-add-row input {
+  flex: 1;
+  padding: 6px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: inherit;
+}
+.opt-add-row input:focus { outline: 2px solid #3b82f6; border-color: transparent; }
+.opt-add-row button {
+  padding: 6px 14px;
+  background: #1e40af;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: bold;
+}
+.opt-add-row button:hover { background: #1e3a8a; }
+
+@media print {
+  body { background: white; padding: 0; }
+  .toolbar, .table-controls { display: none !important; }
+  #capture { box-shadow: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button class="btn-options" onclick="openOptions()">목록 편집</button>
+  <button class="btn-preview" onclick="previewImage()">미리보기</button>
+  <button class="btn-img"     onclick="saveAsImage()">이미지로 저장</button>
+  <button class="btn-print"   onclick="window.print()">인쇄</button>
+  <button class="btn-reset"   onclick="resetAll()">초기화</button>
+  <span class="toolbar-note">데이터는 브라우저에 자동 저장됩니다</span>
+</div>
+
+<!-- 목록 편집 모달 -->
+<div id="options-modal" onclick="handleOptionsBackdrop(event)">
+  <div id="options-box">
+    <div id="options-header">
+      <span>드롭다운 목록 편집</span>
+      <button onclick="closeOptions()">닫기</button>
+    </div>
+    <div id="options-body"></div>
+  </div>
+</div>
+
+<!-- 미리보기 모달 -->
+<div id="preview-modal" onclick="handleModalBackdrop(event)">
+  <div id="preview-box">
+    <div id="preview-header">
+      <span>출력 미리보기</span>
+      <div id="preview-header-btns">
+        <button class="btn-modal-save"  onclick="downloadPreview()">저장</button>
+        <button class="btn-modal-close" onclick="closePreview()">닫기</button>
+      </div>
+    </div>
+    <div id="preview-body">
+      <img id="preview-img" alt="미리보기">
+    </div>
+  </div>
+</div>
+
+<div id="capture">
+
+  <!-- 섹션 1: 타이틀 이미지 -->
+  <div id="img-section">
+    <div id="img-dropzone" onclick="document.getElementById('img-input').click()">
+      <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      타이틀 이미지를 드래그하거나 클릭하여 업로드하세요
+    </div>
+    <img id="header-img" title="클릭하여 이미지 변경" onclick="document.getElementById('img-input').click()" alt="">
+    <input type="file" id="img-input" accept="image/*" style="display:none">
+  </div>
+
+  <!-- 섹션 2: 사은품 지급 현황 -->
+  <div id="sales-section">
+    <div class="section-title">▶ 사은품 지급 현황</div>
+    <table id="sales-table">
+      <thead>
+        <tr>
+          <th style="width:17%">통신사</th>
+          <th style="width:22%">성함</th>
+          <th style="width:34%">가입상품</th>
+          <th style="width:27%">입금은행</th>
+        </tr>
+      </thead>
+      <tbody id="sales-body"></tbody>
+    </table>
+    <div class="table-controls">
+      <button onclick="addRow()">+ 행 추가</button>
+      <button onclick="removeRow()">- 행 삭제</button>
+    </div>
+  </div>
+
+  <!-- 섹션 3: 현금 시세표 -->
+  <div id="price-section">
+    <table id="price-table">
+      <tbody>
+        <tr>
+          <td colspan="8" class="pt-title" contenteditable="true">▶ 일타넷 현금 시세표 ◀</td>
+        </tr>
+        <tr>
+          <td colspan="8" class="pt-subtitle" contenteditable="true">신규가입 / 3년 약정 기준</td>
+        </tr>
+        <tr>
+          <td colspan="2" class="pt-carrier">
+            <div class="pt-date-wrapper" onclick="openDatePicker()">
+              <input type="date" id="price-date-picker">
+              <svg width="13" height="13" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span id="price-date-display">날짜를 선택하세요</span>
+            </div>
+          </td>
+          <td colspan="2" class="pt-carrier">SK</td>
+          <td colspan="2" class="pt-carrier">KT</td>
+          <td colspan="2" class="pt-carrier">LG</td>
+        </tr>
+        <tr>
+          <td class="pt-subheader">인터넷속도</td>
+          <td class="pt-subheader">TV상품</td>
+          <td class="pt-subheader">인터넷</td>
+          <td class="pt-subheader">TV결합</td>
+          <td class="pt-subheader">인터넷</td>
+          <td class="pt-subheader">TV결합</td>
+          <td class="pt-subheader">인터넷</td>
+          <td class="pt-subheader">TV결합</td>
+        </tr>
+        <tr>
+          <td class="pt-speed">100M</td>
+          <td class="pt-speed" contenteditable="true">기본상품</td>
+          <td class="pt-amount" contenteditable="true">9</td>
+          <td class="pt-amount" contenteditable="true">42</td>
+          <td class="pt-amount" contenteditable="true">9</td>
+          <td class="pt-amount" contenteditable="true">37</td>
+          <td class="pt-amount" contenteditable="true">30</td>
+          <td class="pt-amount" contenteditable="true">40</td>
+        </tr>
+        <tr>
+          <td class="pt-speed">500M</td>
+          <td class="pt-speed" contenteditable="true">기본상품</td>
+          <td class="pt-amount" contenteditable="true">17</td>
+          <td class="pt-amount" contenteditable="true">47</td>
+          <td class="pt-amount" contenteditable="true">14</td>
+          <td class="pt-amount" contenteditable="true">45</td>
+          <td class="pt-amount" contenteditable="true">33</td>
+          <td class="pt-amount" contenteditable="true">47</td>
+        </tr>
+        <tr>
+          <td class="pt-speed">1G</td>
+          <td class="pt-speed" contenteditable="true">기본상품</td>
+          <td class="pt-amount" contenteditable="true">17</td>
+          <td class="pt-amount" contenteditable="true">47</td>
+          <td class="pt-amount" contenteditable="true">14</td>
+          <td class="pt-amount" contenteditable="true">45</td>
+          <td class="pt-amount" contenteditable="true">33</td>
+          <td class="pt-amount" contenteditable="true">47</td>
+        </tr>
+        <tr>
+          <td colspan="8" class="pt-footer" contenteditable="true">▶ 실시간 전화 상담 / 카독 상담 / 1:1 문의게시판 / 다이렉트 접수 가능</td>
+        </tr>
+        <tr>
+          <td colspan="8" class="pt-footer" contenteditable="true">▶ 전국 설치 가능 / 모든 통신사 인터넷 가능</td>
+        </tr>
+        <tr>
+          <td colspan="8" class="pt-footer" contenteditable="true">▶ 상담문의 환영합니다</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div><!-- /#capture -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+'use strict';
+
+let CARRIERS = ['SK', 'LG', 'KT'];
+let PRODUCTS = ['인터넷', 'TV상품', '인터넷+TV', 'TV결합', '100M', '500M', '1G', '기본상품'];
+let BANKS    = ['농협', '우리', '국민', '신한', '하나', '기업', '경남',
+                '카카오뱅크', '토스뱅크', '케이뱅크', '새마을금고', '신협', '축협',
+                '부산', '대구', '광주'];
+
+// 저장된 커스텀 목록 불러오기
+(function loadOptionLists() {
+  try {
+    const saved = localStorage.getItem('optionLists');
+    if (!saved) return;
+    const d = JSON.parse(saved);
+    if (Array.isArray(d.carriers) && d.carriers.length) CARRIERS = d.carriers;
+    if (Array.isArray(d.products) && d.products.length) PRODUCTS = d.products;
+    if (Array.isArray(d.banks)    && d.banks.length)    BANKS    = d.banks;
+  } catch(e) {}
+})();
+
+function saveOptionLists() {
+  try { localStorage.setItem('optionLists', JSON.stringify({ carriers: CARRIERS, products: PRODUCTS, banks: BANKS })); } catch(e) {}
+}
+
+// 특정 열의 select 전체 재생성 (현재 선택값 유지)
+function rebuildColumnSelects(colIndex, options) {
+  document.querySelectorAll('#sales-body tr').forEach(tr => {
+    const td = tr.cells[colIndex];
+    const oldSel = td.querySelector('select');
+    if (!oldSel) return;
+    const currentVal = oldSel.value;
+    const newSel = makeSelect(options, currentVal);
+    oldSel.replaceWith(newSel);
+  });
+}
+
+/* ---- 날짜 포맷 ---- */
+function formatDateKorean(val) {
+  if (!val) return '';
+  const [y, m, d] = val.split('-');
+  if (!y || !m || !d) return val;
+  return `${y}년 ${m}월 ${d}일`;
+}
+
+function openDatePicker() {
+  const picker = document.getElementById('price-date-picker');
+  try { picker.showPicker(); } catch(e) { picker.click(); }
+}
+
+function updateDateDisplay() {
+  const picker = document.getElementById('price-date-picker');
+  const display = document.getElementById('price-date-display');
+  display.textContent = picker.value ? formatDateKorean(picker.value) : '날짜를 선택하세요';
+  saveData();
+}
+
+/* ---- 이름 마스킹: 두 번째 글자를 * 로 치환 ---- */
+function maskName(name) {
+  if (!name || name.length < 2) return name;
+  return name[0] + '*' + name.slice(2);
+}
+
+/* ---- 드롭다운 / 입력 생성 ---- */
+function makeSelect(options, selected) {
+  const sel = document.createElement('select');
+  const blank = document.createElement('option');
+  blank.value = ''; blank.textContent = '-- 선택 --';
+  sel.appendChild(blank);
+  options.forEach(opt => {
+    const o = document.createElement('option');
+    o.value = opt; o.textContent = opt;
+    if (opt === selected) o.selected = true;
+    sel.appendChild(o);
+  });
+  sel.addEventListener('change', saveData);
+  return sel;
+}
+
+function makeNameInput(realName) {
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.dataset.realName = realName || '';
+  inp.value = maskName(realName || '');
+  inp.placeholder = '이름 입력';
+  inp.addEventListener('focus', () => { inp.value = inp.dataset.realName; });
+  inp.addEventListener('blur',  () => { inp.dataset.realName = inp.value; inp.value = maskName(inp.value); saveData(); });
+  inp.addEventListener('input', () => { inp.dataset.realName = inp.value; saveData(); });
+  return inp;
+}
+
+/* ---- 판매현황 행 관리 ---- */
+function addRow(data) {
+  data = data || {};
+  const tbody = document.getElementById('sales-body');
+  const tr = document.createElement('tr');
+
+  const td0 = document.createElement('td');
+  td0.appendChild(makeSelect(CARRIERS, data.carrier || ''));
+
+  const td1 = document.createElement('td');
+  td1.appendChild(makeNameInput(data.name));
+
+  const td2 = document.createElement('td');
+  td2.appendChild(makeSelect(PRODUCTS, data.product || ''));
+
+  const td3 = document.createElement('td');
+  td3.appendChild(makeSelect(BANKS, data.bank || ''));
+
+  tr.appendChild(td0); tr.appendChild(td1);
+  tr.appendChild(td2); tr.appendChild(td3);
+  tbody.appendChild(tr);
+  saveData();
+}
+
+function removeRow() {
+  const tbody = document.getElementById('sales-body');
+  if (tbody.rows.length > 1) {
+    tbody.removeChild(tbody.lastElementChild);
+    saveData();
+  }
+}
+
+function initSalesTable() {
+  const saved = localStorage.getItem('salesData');
+  if (saved) {
+    try { JSON.parse(saved).forEach(row => addRow(row)); return; } catch(e) {}
+  }
+  for (let i = 0; i < 10; i++) addRow();
+}
+
+/* ---- 데이터 저장 / 복원 ---- */
+function saveData() {
+  // 판매현황
+  const rows = [];
+  document.querySelectorAll('#sales-body tr').forEach(tr => {
+    rows.push({
+      carrier: tr.cells[0].querySelector('select').value,
+      name:    tr.cells[1].querySelector('input').dataset.realName || '',
+      product: tr.cells[2].querySelector('select').value,
+      bank:    tr.cells[3].querySelector('select').value,
+    });
+  });
+  try { localStorage.setItem('salesData', JSON.stringify(rows)); } catch(e) {}
+
+  // 시세표 — contenteditable 셀 전체를 순서대로 저장
+  const priceEditables = Array.from(
+    document.querySelectorAll('#price-table [contenteditable="true"]')
+  ).map(el => el.textContent);
+  const priceData = {
+    date: document.getElementById('price-date-picker').value,
+    editables: priceEditables,
+  };
+  try { localStorage.setItem('priceData', JSON.stringify(priceData)); } catch(e) {}
+}
+
+function restorePrice() {
+  const saved = localStorage.getItem('priceData');
+  if (!saved) return;
+  try {
+    const data = JSON.parse(saved);
+    if (data.date) {
+      document.getElementById('price-date-picker').value = data.date;
+      document.getElementById('price-date-display').textContent = formatDateKorean(data.date);
+    }
+    if (data.editables) {
+      const cells = document.querySelectorAll('#price-table [contenteditable="true"]');
+      data.editables.forEach((val, i) => { if (cells[i]) cells[i].textContent = val; });
+    }
+  } catch(e) {}
+}
+
+/* ---- 이미지 업로드 ---- */
+const imgInput  = document.getElementById('img-input');
+const headerImg = document.getElementById('header-img');
+const dropzone  = document.getElementById('img-dropzone');
+
+function applyImage(dataUrl) {
+  headerImg.src = dataUrl;
+  headerImg.style.display = 'block';
+  dropzone.style.display  = 'none';
+  try { localStorage.setItem('headerImg', dataUrl); } catch(e) {
+    console.warn('이미지가 너무 커서 저장에 실패했습니다.');
+  }
+}
+
+imgInput.addEventListener('change', e => {
+  if (e.target.files[0]) readFile(e.target.files[0]);
+});
+
+dropzone.addEventListener('dragover',  e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+dropzone.addEventListener('dragleave', ()  => dropzone.classList.remove('dragover'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropzone.classList.remove('dragover');
+  if (e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]);
+});
+
+function readFile(file) {
+  if (!file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = e => applyImage(e.target.result);
+  reader.readAsDataURL(file);
+}
+
+const savedImg = localStorage.getItem('headerImg');
+if (savedImg) applyImage(savedImg);
+
+/* ---- 시세표 contenteditable 저장 이벤트 ---- */
+document.querySelectorAll('#price-table [contenteditable="true"]').forEach(el => {
+  el.addEventListener('input', saveData);
+});
+document.getElementById('price-date-picker').addEventListener('change', updateDateDisplay);
+
+/* ---- 초기화 ---- */
+function resetAll() {
+  if (!confirm('모든 입력 내용과 업로드된 이미지를 초기화하시겠습니까?')) return;
+  localStorage.clear();
+  location.reload();
+}
+
+/* ---- 캡처 공통 로직 ---- */
+function formatToday() {
+  const d = new Date();
+  return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+}
+
+async function buildCanvas() {
+  const original = document.getElementById('capture');
+
+  // cloneNode 이후 selectedIndex가 유실되므로 → 원본에서 행 데이터를 미리 수집
+  const rowData = Array.from(original.querySelectorAll('#sales-body tr')).map(tr => {
+    const selText = sel => sel.selectedIndex > 0 ? sel.options[sel.selectedIndex].text : '';
+    return {
+      carrier: selText(tr.cells[0].querySelector('select')),
+      name:    tr.cells[1].querySelector('input').dataset.realName || '',
+      product: selText(tr.cells[2].querySelector('select')),
+      bank:    selText(tr.cells[3].querySelector('select')),
+    };
+  });
+
+  const clone = original.cloneNode(true);
+  clone.style.cssText = `
+    position: fixed; top: 0; left: -9999px;
+    width: ${original.offsetWidth}px; z-index: -1;
+    background: white;
+  `;
+  document.body.appendChild(clone);
+
+  // 판매현황 행: 빈 행 제거 + select/input → 텍스트 div (원본 값 사용)
+  Array.from(clone.querySelectorAll('#sales-body tr')).forEach((tr, i) => {
+    const d = rowData[i];
+    if (!d.carrier && !d.name.trim() && !d.product && !d.bank) { tr.remove(); return; }
+    const texts = [d.carrier, null, d.product, d.bank]; // null = name (input)
+    Array.from(tr.cells).forEach((td, ci) => {
+      if (ci === 1) {
+        const inp = td.querySelector('input');
+        if (inp) { const dv = document.createElement('div'); dv.textContent = maskName(d.name); dv.style.cssText = 'padding:6px 4px; font-size:13px; text-align:center; font-family:inherit;'; inp.replaceWith(dv); }
+      } else {
+        const sel = td.querySelector('select');
+        if (sel) { const dv = document.createElement('div'); dv.textContent = texts[ci] || ''; dv.style.cssText = 'padding:6px 4px; font-size:13px; text-align:center; font-family:inherit;'; sel.replaceWith(dv); }
+      }
+    });
+  });
+
+  // 날짜 wrapper → 텍스트 div (한국어 형식)
+  const dateWrapper = clone.querySelector('.pt-date-wrapper');
+  if (dateWrapper) {
+    const koreanDate = document.getElementById('price-date-display').textContent;
+    const dv = document.createElement('div');
+    dv.textContent = koreanDate;
+    dv.style.cssText = 'padding:7px; font-size:13px; font-weight:bold; color:white; text-align:center; font-family:inherit;';
+    dateWrapper.replaceWith(dv);
+  }
+
+  // 이미지 없으면 섹션 숨김
+  const hasImage = headerImg.style.display === 'block';
+  const cloneImgSection = clone.querySelector('#img-section');
+  if (!hasImage && cloneImgSection) {
+    cloneImgSection.style.display = 'none';
+  } else {
+    const cloneDropzone = clone.querySelector('#img-dropzone');
+    if (cloneDropzone) cloneDropzone.style.display = 'none';
+  }
+
+  // UI 요소 숨김
+  clone.querySelectorAll('.table-controls, .toolbar').forEach(el => el.style.display = 'none');
+
+  try {
+    return await html2canvas(clone, {
+      scale: 2,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: '#ffffff',
+    });
+  } finally {
+    document.body.removeChild(clone);
+  }
+}
+
+/* ---- 미리보기 ---- */
+let _previewDataUrl = null;
+
+async function previewImage() {
+  if (typeof html2canvas === 'undefined') {
+    alert('라이브러리를 불러오지 못했습니다.\n인터넷 연결을 확인해주세요.');
+    return;
+  }
+  const btn = document.querySelector('.btn-preview');
+  btn.textContent = '처리 중...';
+  btn.disabled = true;
+  try {
+    const canvas = await buildCanvas();
+    _previewDataUrl = canvas.toDataURL('image/png');
+    document.getElementById('preview-img').src = _previewDataUrl;
+    document.getElementById('preview-modal').classList.add('open');
+  } catch (err) {
+    alert('미리보기 오류: ' + err.message);
+  } finally {
+    btn.textContent = '미리보기';
+    btn.disabled = false;
+  }
+}
+
+function closePreview() {
+  document.getElementById('preview-modal').classList.remove('open');
+  _previewDataUrl = null;
+}
+
+function handleModalBackdrop(e) {
+  if (e.target === document.getElementById('preview-modal')) closePreview();
+}
+
+function downloadPreview() {
+  if (!_previewDataUrl) return;
+  const link = document.createElement('a');
+  link.download = `인터넷판매현황_${formatToday()}.png`;
+  link.href = _previewDataUrl;
+  link.click();
+}
+
+/* ---- 이미지로 저장 ---- */
+async function saveAsImage() {
+  if (typeof html2canvas === 'undefined') {
+    alert('라이브러리를 불러오지 못했습니다.\n인터넷 연결을 확인해주세요.');
+    return;
+  }
+  const btn = document.querySelector('.btn-img');
+  btn.textContent = '캡처 중...';
+  btn.disabled = true;
+  try {
+    const canvas = await buildCanvas();
+    const link = document.createElement('a');
+    link.download = `인터넷판매현황_${formatToday()}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch (err) {
+    alert('이미지 저장 오류: ' + err.message);
+  } finally {
+    btn.textContent = '이미지로 저장';
+    btn.disabled = false;
+  }
+}
+
+/* ---- 목록 편집 모달 ---- */
+const OPT_CONFIGS = [
+  { key: 'carriers', label: '통신사',  arr: () => CARRIERS, col: 0 },
+  { key: 'products', label: '가입상품', arr: () => PRODUCTS, col: 2 },
+  { key: 'banks',    label: '입금은행', arr: () => BANKS,    col: 3 },
+];
+
+function openOptions() {
+  renderOptions();
+  document.getElementById('options-modal').classList.add('open');
+}
+
+function closeOptions() {
+  document.getElementById('options-modal').classList.remove('open');
+}
+
+function handleOptionsBackdrop(e) {
+  if (e.target === document.getElementById('options-modal')) closeOptions();
+}
+
+function renderOptions() {
+  const body = document.getElementById('options-body');
+  body.innerHTML = '';
+  OPT_CONFIGS.forEach(cfg => {
+    const section = document.createElement('div');
+    const arr = cfg.arr();
+
+    const label = document.createElement('div');
+    label.className = 'opt-section-label';
+    label.textContent = cfg.label;
+    section.appendChild(label);
+
+    const chips = document.createElement('div');
+    chips.className = 'opt-chips';
+    arr.forEach((item, i) => {
+      const chip = document.createElement('span');
+      chip.className = 'opt-chip';
+      chip.innerHTML = `${item}<button onclick="deleteOption('${cfg.key}',${i})" title="삭제">×</button>`;
+      chips.appendChild(chip);
+    });
+    section.appendChild(chips);
+
+    const addRow = document.createElement('div');
+    addRow.className = 'opt-add-row';
+    addRow.innerHTML = `
+      <input type="text" id="opt-input-${cfg.key}" placeholder="새 항목 입력"
+             onkeydown="if(event.key==='Enter')addOption('${cfg.key}')">
+      <button onclick="addOption('${cfg.key}')">추가</button>
+    `;
+    section.appendChild(addRow);
+    body.appendChild(section);
+  });
+}
+
+function addOption(key) {
+  const inp = document.getElementById(`opt-input-${key}`);
+  const val = inp.value.trim();
+  if (!val) return;
+  const cfg = OPT_CONFIGS.find(c => c.key === key);
+  const arr = cfg.arr();
+  if (arr.includes(val)) { inp.value = ''; return; }
+  arr.push(val);
+  saveOptionLists();
+  rebuildColumnSelects(cfg.col, arr);
+  renderOptions();
+  document.getElementById(`opt-input-${key}`).focus();
+}
+
+function deleteOption(key, index) {
+  const cfg = OPT_CONFIGS.find(c => c.key === key);
+  const arr = cfg.arr();
+  arr.splice(index, 1);
+  saveOptionLists();
+  rebuildColumnSelects(cfg.col, arr);
+  renderOptions();
+}
+
+/* ---- ESC 키로 모달 닫기 ---- */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closePreview(); closeOptions(); }
+});
+
+/* ---- 초기화 실행 ---- */
+initSalesTable();
+restorePrice();
+</script>
+</body>
+</html>
